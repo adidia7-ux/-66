@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מנהל עבודה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1A3A5C;
+    --navy-dark: #0F2540;
+    --blue: #2E75B6;
+    --blue-light: #EBF3FB;
+    --blue-mid: #B0C8E4;
+    --blue-row: #D6E8F7;
+    --text: #1a1a2e;
+    --text-muted: #5a6a7a;
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --border: #dde6f0;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: var(--navy);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    gap: 14px;
+  }
+  .app-header .logo-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--blue);
+  }
+  .app-header h1 { color: #fff; font-size: 18px; font-weight: 500; letter-spacing: -0.3px; }
+  .app-header .version { margin-right: auto; font-size: 12px; color: rgba(255,255,255,0.4); }
+
+  /* TABS */
+  .tabs-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 32px;
+    gap: 0;
+  }
+  .tab-btn {
+    padding: 14px 22px;
+    font-size: 14px;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 400;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab-btn:hover { color: var(--navy); }
+  .tab-btn.active { color: var(--navy); font-weight: 500; border-bottom-color: var(--blue); }
+  .tab-btn .tab-icon { width: 16px; height: 16px; opacity: 0.7; }
+  .tab-btn.active .tab-icon { opacity: 1; }
+
+  /* MAIN CONTENT */
+  .main { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* STATS ROW */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+  .stat-card .s-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .stat-card .s-value { font-size: 26px; font-weight: 600; color: var(--navy); }
+  .stat-card.accent { border-top: 3px solid var(--blue); }
+
+  /* TOOLBAR */
+  .toolbar { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    font-family: 'Heebo', sans-serif;
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--blue-light); border-color: var(--blue-mid); }
+  .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 500; }
+  .btn-primary:hover { background: var(--blue); border-color: var(--blue); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-danger { color: #A32D2D; border-color: #F09595; }
+  .btn-danger:hover { background: #FCEBEB; }
+  select.filter-sel {
+    font-family: 'Heebo', sans-serif;
+    font-size: 13px; padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    cursor: pointer;
+  }
+
+  /* TABLE */
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: var(--navy); color: #fff;
+    padding: 11px 14px; text-align: right;
+    font-weight: 500; font-size: 12px;
+    letter-spacing: 0.3px;
+  }
+  tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:nth-child(even) td { background: var(--blue-light); }
+  tbody tr:hover td { background: var(--blue-row) !important; }
+  tbody input[type="text"], tbody input[type="date"], tbody input[type="number"], tbody select {
+    font-family: 'Heebo', sans-serif;
+    font-size: 13px; padding: 5px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    width: 100%;
+  }
+  tbody input:focus, tbody select:focus { outline: none; border-color: var(--blue); }
+  .empty-row td { text-align: center; padding: 32px; color: var(--text-muted); font-size: 14px; }
+  .done-row td { opacity: 0.45; }
+  .done-row td .task-name { text-decoration: line-through; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 999px; font-size: 11px; font-weight: 500;
+  }
+  .b-blue { background: #E6F1FB; color: #0C447C; }
+  .b-teal { background: #E1F5EE; color: #085041; }
+  .b-purple { background: #EEEDFE; color: #3C3489; }
+  .b-amber { background: #FAEEDA; color: #633806; }
+  .b-green { background: #EAF3DE; color: #27500A; }
+  .b-red { background: #FCEBEB; color: #791F1F; }
+
+  /* PRIORITY */
+  .pri-high { color: #A32D2D; font-weight: 600; }
+  .pri-med  { color: #854F0B; font-weight: 500; }
+  .pri-low  { color: #3B6D11; font-weight: 500; }
+
+  /* MONTHLY GRID */
+  .month-nav {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .month-nav .month-title { flex: 1; text-align: center; font-size: 17px; font-weight: 500; color: var(--navy); }
+  .monthly-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+  .monthly-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .monthly-table th {
+    background: var(--navy); color: #fff;
+    padding: 10px 6px; text-align: center; font-weight: 500; font-size: 12px;
+    border-left: 1px solid rgba(255,255,255,0.1);
+  }
+  .monthly-table th.total-th { background: var(--blue); }
+  .monthly-table td {
+    padding: 6px 4px; text-align: center;
+    border-bottom: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+  }
+  .monthly-table tr:last-child td { border-bottom: none; }
+  .monthly-table tr:nth-child(even) td { background: var(--blue-light); }
+  .monthly-table .shab td { background: #F1EFE8 !important; }
+  .monthly-table .week-total td { background: var(--blue-row) !important; font-weight: 600; color: var(--navy); }
+  .monthly-table input[type="number"] {
+    width: 52px; text-align: center;
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 3px 4px; font-size: 12px;
+    font-family: 'Heebo', sans-serif;
+    background: var(--surface); color: var(--text);
+  }
+  .monthly-table input:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .monthly-table .empty-cell { background: #f8f9fb !important; }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .main { padding: 16px 12px; }
+    .tabs-bar { padding: 0 12px; }
+    .app-header { padding: 0 16px; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .monthly-table input[type="number"] { width: 38px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo-dot"></div>
+  <h1>מנהל עבודה</h1>
+  <span class="version">v1.0</span>
+</header>
+
+<nav class="tabs-bar">
+  <button class="tab-btn active" onclick="showTab('tasks')">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg>
+    משימות
+  </button>
+  <button class="tab-btn" onclick="showTab('hours')">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+    שעות עבודה
+  </button>
+  <button class="tab-btn" onclick="showTab('log')">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M3 8h10M3 12h6"/></svg>
+    יומן עבודה
+  </button>
+</nav>
+
+<main class="main">
+
+  <!-- TASKS -->
+  <section class="panel active" id="panel-tasks">
+    <div class="stats-row" id="task-stats"></div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="addTask()">+ משימה חדשה</button>
+      <select class="filter-sel" id="filter-status" onchange="renderTasks()">
+        <option value="all">כל הסטטוסים</option>
+        <option value="פתוח">פתוח</option>
+        <option value="בביצוע">בביצוע</option>
+        <option value="הושלם">הושלם</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col style="width:30%"><col style="width:16%"><col style="width:12%"><col style="width:14%"><col style="width:16%"><col style="width:12%">
+        </colgroup>
+        <thead><tr>
+          <th>משימה</th><th>סוג</th><th>עדיפות</th><th>תאריך יעד</th><th>סטטוס</th><th></th>
+        </tr></thead>
+        <tbody id="tasks-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- HOURS -->
+  <section class="panel" id="panel-hours">
+    <div class="month-nav">
+      <button class="btn" onclick="changeMonth(-1)">&#8250; הקודם</button>
+      <span class="month-title" id="month-label"></span>
+      <button class="btn" onclick="changeMonth(1)">הבא &#8249;</button>
+    </div>
+    <div class="monthly-wrap">
+      <table class="monthly-table" id="monthly-table"></table>
+    </div>
+    <div class="stats-row" id="hours-stats"></div>
+  </section>
+
+  <!-- LOG -->
+  <section class="panel" id="panel-log">
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="addLog()">+ רשומה חדשה</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col style="width:26%"><col style="width:16%"><col style="width:40%"><col style="width:18%">
+        </colgroup>
+        <thead><tr>
+          <th>תאריך</th><th>שעות</th><th>סוג עבודה</th><th></th>
+        </tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+    <div class="stats-row" style="margin-top:16px;margin-bottom:0;" id="log-stats"></div>
+  </section>
+
+</main>
+
+<script>
+const taskTypes = ['פיתוח','עיצוב','ישיבות','בדיקות','תיעוד','אחר'];
+const priorities = ['גבוהה','בינונית','נמוכה'];
+const statuses   = ['פתוח','בביצוע','הושלם'];
+const workTypes  = ['פיתוח','עיצוב','ישיבות','בדיקות','תיעוד','אחר'];
+const monthNames = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const typeColors = { 'פיתוח':'b-blue','עיצוב':'b-purple','ישיבות':'b-teal','בדיקות':'b-amber','תיעוד':'b-blue','אחר':'b-green' };
+
+function load(key, def) { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; } }
+function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+
+let tasks = load('wm_tasks', [
+  { id:1, name:'עיצוב דף הבית', type:'עיצוב', priority:'גבוהה', due:'2026-05-01', status:'בביצוע' },
+  { id:2, name:'פגישת לקוח',    type:'ישיבות', priority:'בינונית', due:'2026-04-25', status:'פתוח' },
+  { id:3, name:'בדיקת API',     type:'בדיקות', priority:'גבוהה',   due:'2026-04-30', status:'פתוח' },
+]);
+let logs = load('wm_logs', [
+  { id:1, date:'2026-04-21', hours:3, type:'פיתוח' },
+  { id:2, date:'2026-04-22', hours:2, type:'ישיבות' },
+  { id:3, date:'2026-04-23', hours:4, type:'עיצוב'  },
+]);
+let monthlyData = load('wm_monthly', {});
+let nextTaskId = load('wm_ntid', 4);
+let nextLogId  = load('wm_nlid', 4);
+let currentYear  = new Date().getFullYear();
+let currentMonth = new Date().getMonth();
+
+function showTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const tabs = ['tasks','hours','log'];
+  document.querySelectorAll('.tab-btn')[tabs.indexOf(tab)].classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(tab==='hours') renderMonthly();
+  if(tab==='tasks') renderTasks();
+  if(tab==='log')   renderLog();
+}
+
+function selOpts(arr, val) {
+  return arr.map(o => `<option${o===val?' selected':''}>${o}</option>`).join('');
+}
+
+function priorityClass(p) {
+  return p==='גבוהה' ? 'pri-high' : p==='בינונית' ? 'pri-med' : 'pri-low';
+}
+
+function renderTasks() {
+  const filter = document.getElementById('filter-status').value;
+  const list = filter==='all' ? tasks : tasks.filter(t => t.status===filter);
+  const tbody = document.getElementById('tasks-body');
+  tbody.innerHTML = list.length === 0
+    ? `<tr class="empty-row"><td colspan="6">אין משימות — לחץ "+ משימה חדשה"</td></tr>`
+    : list.map(t => `<tr class="${t.status==='הושלם'?'done-row':''}">
+        <td><input type="text" class="task-name" value="${t.name}" onchange="updateTask(${t.id},'name',this.value)"/></td>
+        <td><select onchange="updateTask(${t.id},'type',this.value)">${selOpts(taskTypes,t.type)}</select></td>
+        <td><span class="${priorityClass(t.priority)}">${t.priority}</span></td>
+        <td><input type="date" value="${t.due}" onchange="updateTask(${t.id},'due',this.value)"/></td>
+        <td><select onchange="updateTask(${t.id},'status',this.value)">${selOpts(statuses,t.status)}</select></td>
+        <td style="text-align:center;"><button class="btn btn-sm btn-danger" onclick="deleteTask(${t.id})">×</button></td>
+      </tr>`).join('');
+
+  const open = tasks.filter(t=>t.status==='פתוח').length;
+  const prog = tasks.filter(t=>t.status==='בביצוע').length;
+  const done = tasks.filter(t=>t.status==='הושלם').length;
+  document.getElementById('task-stats').innerHTML = `
+    <div class="stat-card accent"><div class="s-label">סה"כ משימות</div><div class="s-value">${tasks.length}</div></div>
+    <div class="stat-card"><div class="s-label">בביצוע</div><div class="s-value" style="color:var(--blue)">${prog}</div></div>
+    <div class="stat-card"><div class="s-label">הושלמו</div><div class="s-value" style="color:#3B6D11">${done}</div></div>
+  `;
+}
+
+function addTask() {
+  const today = new Date().toISOString().split('T')[0];
+  tasks.push({ id:nextTaskId, name:'משימה חדשה', type:'פיתוח', priority:'בינונית', due:today, status:'פתוח' });
+  nextTaskId++;
+  save('wm_tasks', tasks); save('wm_ntid', nextTaskId);
+  document.getElementById('filter-status').value='all';
+  renderTasks();
+}
+function updateTask(id, field, val) {
+  const t = tasks.find(t=>t.id===id);
+  if(t) { t[field]=val; save('wm_tasks', tasks); renderTasks(); }
+}
+function deleteTask(id) {
+  tasks = tasks.filter(t=>t.id!==id);
+  save('wm_tasks', tasks);
+  renderTasks();
+}
+
+function changeMonth(d) {
+  currentMonth += d;
+  if(currentMonth > 11) { currentMonth=0; currentYear++; }
+  if(currentMonth <  0) { currentMonth=11; currentYear--; }
+  renderMonthly();
+}
+
+function renderMonthly() {
+  const key = `${currentYear}-${currentMonth}`;
+  if(!monthlyData[key]) monthlyData[key]={};
+  const data = monthlyData[key];
+  document.getElementById('month-label').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+  const daysInMonth = new Date(currentYear, currentMonth+1, 0).getDate();
+  const dayNames = ['א\'','ב\'','ג\'','ד\'','ה\'','ו\'','ש\''];
+
+  const weeks = [];
+  let week = [];
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  for(let i=0;i<firstDay;i++) week.push(null);
+  for(let d=1;d<=daysInMonth;d++) {
+    week.push(d);
+    if(week.length===7){ weeks.push(week); week=[]; }
+  }
+  if(week.length){ while(week.length<7) week.push(null); weeks.push(week); }
+
+  let html = `<tr>${dayNames.map(d=>`<th>${d}</th>`).join('')}<th class="total-th">שבועי</th></tr>`;
+
+  let grandTotal = 0, workedDays = 0;
+  for(const wk of weeks) {
+    let wkTotal = 0;
+    const isShab = wk[6] !== null;
+    html += '<tr' + (isShab?'':'')+  '>';
+    wk.forEach((d, di) => {
+      if(!d) {
+        html += `<td class="empty-cell"></td>`;
+        return;
+      }
+      const val = data[d] || '';
+      const num = parseFloat(val)||0;
+      wkTotal += num;
+      grandTotal += num;
+      if(num>0) workedDays++;
+      const isShabDay = di===6;
+      html += `<td${isShabDay?' style="background:#F1EFE8;"':''}><input type="number" min="0" max="24" step="0.5" value="${val}" onchange="setDay('${key}',${d},this.value)" placeholder=""/></td>`;
+    });
+    html += `<td style="background:var(--blue-row);font-weight:600;color:var(--navy);font-size:12px;">${wkTotal>0?wkTotal.toFixed(1):''}</td></tr>`;
+  }
+
+  document.getElementById('monthly-table').innerHTML = html;
+
+  const avg = workedDays>0 ? (grandTotal/workedDays).toFixed(1) : '0';
+  document.getElementById('hours-stats').innerHTML = `
+    <div class="stat-card accent"><div class="s-label">סה"כ שעות בחודש</div><div class="s-value">${grandTotal.toFixed(1)}</div></div>
+    <div class="stat-card"><div class="s-label">ממוצע יומי</div><div class="s-value">${avg}</div></div>
+    <div class="stat-card"><div class="s-label">ימי עבודה</div><div class="s-value">${workedDays}</div></div>
+  `;
+}
+
+function setDay(key, day, val) {
+  if(!monthlyData[key]) monthlyData[key]={};
+  monthlyData[key][day] = parseFloat(val)||0;
+  save('wm_monthly', monthlyData);
+  renderMonthly();
+}
+
+function renderLog() {
+  const tbody = document.getElementById('log-body');
+  const sorted = [...logs].sort((a,b) => b.date.localeCompare(a.date));
+  tbody.innerHTML = sorted.length===0
+    ? `<tr class="empty-row"><td colspan="4">אין רשומות — לחץ "+ רשומה חדשה"</td></tr>`
+    : sorted.map(r => `<tr>
+        <td><input type="date" value="${r.date}" onchange="updateLog(${r.id},'date',this.value)"/></td>
+        <td><input type="number" min="0" max="24" step="0.5" value="${r.hours}" onchange="updateLog(${r.id},'hours',this.value)"/></td>
+        <td><select onchange="updateLog(${r.id},'type',this.value)">${selOpts(workTypes,r.type)}</select></td>
+        <td style="text-align:center;"><button class="btn btn-sm btn-danger" onclick="deleteLog(${r.id})">×</button></td>
+      </tr>`).join('');
+
+  const total = logs.reduce((s,r)=>s+(parseFloat(r.hours)||0),0);
+  const byType = {};
+  logs.forEach(r=>{ byType[r.type]=(byType[r.type]||0)+(parseFloat(r.hours)||0); });
+  const top = Object.entries(byType).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('log-stats').innerHTML = `
+    <div class="stat-card accent"><div class="s-label">סה"כ שעות</div><div class="s-value">${total.toFixed(1)}</div></div>
+    <div class="stat-card"><div class="s-label">מספר רשומות</div><div class="s-value">${logs.length}</div></div>
+    <div class="stat-card"><div class="s-label">סוג מוביל</div><div class="s-value" style="font-size:15px;">${top ? top[0]+' ('+top[1].toFixed(1)+'h)' : '-'}</div></div>
+  `;
+}
+
+function addLog() {
+  const today = new Date().toISOString().split('T')[0];
+  logs.push({ id:nextLogId, date:today, hours:1, type:'פיתוח' });
+  nextLogId++;
+  save('wm_logs', logs); save('wm_nlid', nextLogId);
+  renderLog();
+}
+function updateLog(id, field, val) {
+  const r = logs.find(r=>r.id===id);
+  if(r){ r[field]=field==='hours'?parseFloat(val)||0:val; save('wm_logs',logs); renderLog(); }
+}
+function deleteLog(id) {
+  logs = logs.filter(r=>r.id!==id);
+  save('wm_logs', logs);
+  renderLog();
+}
+
+renderTasks();
+</script>
+</body>
+</html>
